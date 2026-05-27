@@ -71,6 +71,7 @@ interface SpritesheetsAsset {
   height: number;
   frames: number;
   spacing?: number;
+  margin?: number;
 }
 
 interface SoundAsset {

@@ -7,6 +7,10 @@ import Preloader from "./scenes/Preloader";
 import GamePlay from "./scenes/GamePlay";
 import GameOver from "./scenes/GameOver";
 import Intro from "./scenes/Intro";
+import Tutorial from "./scenes/Tutorial";
+import Livello2 from "./scenes/Livello2";
+import Bossfight from "./scenes/Bossfight";
+import Fine from "./scenes/Fine";
 //importiamo GameData che contiene i valori globali del gioco
 import { GameData } from "./GameData";
 
@@ -36,11 +40,21 @@ window.addEventListener("load", () => {
       Preloader,
       Intro,
       GamePlay,
-      GameOver
+      GameOver,
+      Tutorial,
+      Livello2,
+      Bossfight,
+      Fine
     ],
     physics: {
       default: "arcade",
-      arcade: { debug: GameData.globals.debug, }
+      arcade: {
+        debug: false, // Hitbox
+        debugShowBody: true,
+        debugShowVelocity: true,
+        debugBodyColor: 0xff0000, 
+        debugVelocityColor: 0x00ff00, 
+      }
     },
 
     input: {
