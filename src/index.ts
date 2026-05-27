@@ -9,6 +9,9 @@ import GameOver from "./scenes/GameOver";
 import Intro from "./scenes/Intro";
 import Tutorial from "./scenes/Tutorial";
 import Livello2 from "./scenes/Livello2";
+import Livello3 from "./scenes/Livello3";
+import Livello4 from "./scenes/Livello4";
+import Miniboss from "./scenes/Miniboss";
 import Bossfight from "./scenes/Bossfight";
 import Fine from "./scenes/Fine";
 //importiamo GameData che contiene i valori globali del gioco
@@ -43,6 +46,9 @@ window.addEventListener("load", () => {
       GameOver,
       Tutorial,
       Livello2,
+      Livello3,
+      Miniboss,
+      Livello4,
       Bossfight,
       Fine
     ],

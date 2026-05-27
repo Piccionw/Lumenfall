@@ -26,6 +26,9 @@ export default class GamePlay extends Phaser.Scene {
   private animandoInganno:boolean=false;
   private vitainganno: number=0;
   private ingannoinvulnerabile:boolean=false;
+  private barraVitaBackground: Phaser.GameObjects.Graphics;
+  private barraVita: Phaser.GameObjects.Graphics;
+  private vitamassima: number = 20;
     //mappa
   private mappa: Phaser.GameObjects.Image;
   private piattaforma: Phaser.Physics.Arcade.StaticGroup;
@@ -67,6 +70,14 @@ export default class GamePlay extends Phaser.Scene {
         this.musica.stop();
         this.scene.start("GameOver"); 
       }
+  }
+
+  private aggiornaBarraVita(): void {
+    const vitaRimasta = this.vitainganno / this.vitamassima;
+    const nuovaLarghezza = 200 * vitaRimasta;
+    this.barraVita.clear();
+    this.barraVita.fillStyle(0xff0000, 1);
+    this.barraVita.fillRect(0, 0, nuovaLarghezza, 20);
   }
 
   constructor() {
@@ -111,6 +122,29 @@ export default class GamePlay extends Phaser.Scene {
     this.inganno.setSize(38,45).setOffset(12,12);
     this.vitainganno=20;
 
+    //Barra Vita
+    this.barraVitaBackground = this.add.graphics();
+    this.barraVitaBackground.fillStyle(0x000000, 1);
+    this.barraVitaBackground.fillRect(0, 0, 200, 20);
+    this.barraVitaBackground.setPosition(this.cameras.main.width / 2 - 100, 350);
+    this.barraVita = this.add.graphics();
+    this.barraVita.fillStyle(0xff0000, 1);
+    this.barraVita.fillRect(0, 0, 200, 20);
+    this.barraVita.setPosition(this.cameras.main.width / 2 - 100, 350);
+    const testoInganno = this.add.text(
+      this.cameras.main.width / 2 - 45,
+      355,
+      "Inganno",
+      {
+        font: "30px Arial",
+        color: "ffffff",
+        align: "center"
+      }
+    );
+    testoInganno.setOrigin(0.5, 0.5);
+    testoInganno.setColor("#ffffff");
+    this.aggiornaBarraVita();
+
     //cuori
     this.cuore1 = this.add.image(50, 50, "cuore1");
     this.cuore1.setScrollFactor(0); // Mantiene il cuore fisso rispetto alla telecamera
@@ -137,7 +171,7 @@ export default class GamePlay extends Phaser.Scene {
         };
         let idle: Phaser.Types.Animations.Animation = {
           key: "idle",
-          frames: this.anims.generateFrameNumbers("idle", { frames: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9] }),
+          frames: this.anims.generateFrameNumbers("player", { frames: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9] }),
           frameRate: 10,
           yoyo: false,
           repeat: -1,
@@ -329,6 +363,7 @@ update(time: number, delta: number): void {
   ) {
       this.vitainganno--; // Decrementa la vita
       this.ingannoinvulnerabile = true; // Rendi il boss temporaneamente invulnerabile
+      this.aggiornaBarraVita(); // Aggiorna la barra vita
       console.log(`Colpo registrato`);
       
       this.time.delayedCall(200, () => {
@@ -349,18 +384,16 @@ update(time: number, delta: number): void {
   // Movimento del personaggio
   if (!this.tastoa.isDown && !this.tastod.isDown && !this.tastok.isDown) {
       if (!this.attaccando) {
-          if (!this.animando) {
-              this._mySprite.anims.play("idle");
-          }
+          this._mySprite.anims.play("idle", true);
+          this.animando = false;
       }
-      this.animando = false;
       if (this.suonocorsaflag) {
           this.sound.stopByKey("corsa");
           this.suonocorsaflag = false;
       }
   }
 
-  if (this.tastoa.isDown) {
+  if (this.tastoa.isDown && !this.attaccando) {
       this._mySprite.x -= 4;
       if (!this.animando && !this.attaccando) {
           this._mySprite.anims.play("player-running");
@@ -375,7 +408,7 @@ update(time: number, delta: number): void {
       }
   }
 
-  if (this.tastod.isDown) {
+  if (this.tastod.isDown && !this.attaccando) {
       this._mySprite.x += 4;
       if (!this.animando && !this.attaccando) {
           this._mySprite.anims.play("player-running");

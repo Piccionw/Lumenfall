@@ -34,6 +34,14 @@ export default class GamePlay extends Phaser.Scene {
   private hitboxspada: Phaser.Geom.Rectangle;
   private vitaGiocatore: number = 5;
   private invulnerabile: boolean =false;
+  private vitaombraspada: number = 3;
+  private vitaombraspada2: number = 3;
+  private vitascheletro: number = 3;
+  private vitaumanoide: number = 3;
+  private ombraspadainvulnerabile: boolean = false;
+  private ombraspadainvulnerabile2: boolean = false;
+  private scheletroinvulnerabile: boolean = false;
+  private umanoideinvulnerabile: boolean = false;
   //mappa
   private mappa: Phaser.GameObjects.Image;
   private piattaforma: Phaser.Physics.Arcade.StaticGroup;
@@ -116,6 +124,7 @@ export default class GamePlay extends Phaser.Scene {
     this.ombraspada.setCollideWorldBounds(true); // Limiti del mondo
     this.ombraspada.setGravityY(700); // Gravità verticale (opzionale, sovrascrive quella globale)
     this.ombraspada.setSize(43,68).setOffset(120, 45);
+    this.vitaombraspada = 3;
 
     //Ombraspada2
     this.ombraspada2 = this.physics.add.sprite(altezzascena, larghezzascena, "ombraspada");
@@ -123,6 +132,7 @@ export default class GamePlay extends Phaser.Scene {
     this.ombraspada2.setCollideWorldBounds(true); // Limiti del mondo
     this.ombraspada2.setGravityY(700); // Gravità verticale (opzionale, sovrascrive quella globale)
     this.ombraspada2.setSize(43,68).setOffset(120, 45);
+    this.vitaombraspada2 = 3;
 
     //Umanoide
     this.umanoide = this.physics.add.sprite(altezzascena+90, larghezzascena+100, "umanoide");
@@ -130,6 +140,7 @@ export default class GamePlay extends Phaser.Scene {
     this.umanoide.setCollideWorldBounds(true); // Limiti del mondo
     this.umanoide.setGravityY(700); // Gravità verticale (opzionale, sovrascrive quella globale)
     this.umanoide.setSize(38,38).setOffset(10,0); //hitbox
+    this.vitaumanoide = 3;
 
     //Scheletro
     this.scheletro = this.physics.add.sprite(altezzascena, larghezzascena, "scheletro");
@@ -137,6 +148,7 @@ export default class GamePlay extends Phaser.Scene {
     this.scheletro.setCollideWorldBounds(true); // Limiti del mondo
     this.scheletro.setGravityY(700); // Gravità verticale (opzionale, sovrascrive quella globale)
     this.scheletro.setSize(12,38).setOffset(12, 0);
+    this.vitascheletro = 3;
 
     //cuori
     this.cuore1 = this.add.image(50, 50, "cuore1");
@@ -165,7 +177,7 @@ export default class GamePlay extends Phaser.Scene {
     };
     let idle: Phaser.Types.Animations.Animation = {
       key: "idle",
-      frames: this.anims.generateFrameNumbers("idle", { frames: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9] }),
+      frames: this.anims.generateFrameNumbers("player", { frames: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9] }),
       frameRate: 10,
       yoyo: false,
       repeat: -1,
@@ -548,33 +560,53 @@ export default class GamePlay extends Phaser.Scene {
     }
 
     //controllo colpo
-    if (this.attaccando && this.ombraspada && Phaser.Geom.Rectangle.Overlaps(this.hitboxspada, this.ombraspada.getBounds())) {
+    if (this.attaccando && this.ombraspada && Phaser.Geom.Rectangle.Overlaps(this.hitboxspada, this.ombraspada.getBounds()) && !this.ombraspadainvulnerabile) {
         console.log("Slime colpito");
-        this.attaccando = false;
-        this.ombraspada.destroy();
-        this.attaccoCompletato = true;
-        this.ombraspada= null; //Eliminazione slime
+        this.vitaombraspada--;
+        this.ombraspadainvulnerabile = true;
+        this.time.delayedCall(200, () => {
+            this.ombraspadainvulnerabile = false;
+        });
+        if (this.vitaombraspada <= 0) {
+            this.ombraspada.destroy();
+            this.ombraspada = null;
+        }
     }
-    if (this.attaccando && this.ombraspada2 && Phaser.Geom.Rectangle.Overlaps(this.hitboxspada, this.ombraspada2.getBounds())) {
+    if (this.attaccando && this.ombraspada2 && Phaser.Geom.Rectangle.Overlaps(this.hitboxspada, this.ombraspada2.getBounds()) && !this.ombraspadainvulnerabile2) {
       console.log("Ombraspada colpito");
-      this.attaccando = false;
-      this.ombraspada2.destroy();
-      this.attaccoCompletato = true;
-      this.ombraspada2= null; //Eliminazione slime
+      this.vitaombraspada2--;
+      this.ombraspadainvulnerabile2 = true;
+      this.time.delayedCall(200, () => {
+          this.ombraspadainvulnerabile2 = false;
+      });
+      if (this.vitaombraspada2 <= 0) {
+          this.ombraspada2.destroy();
+          this.ombraspada2 = null;
+      }
     }
-    if (this.attaccando && this.umanoide && Phaser.Geom.Rectangle.Overlaps(this.hitboxspada, this.umanoide.getBounds())) {
+    if (this.attaccando && this.umanoide && Phaser.Geom.Rectangle.Overlaps(this.hitboxspada, this.umanoide.getBounds()) && !this.umanoideinvulnerabile) {
       console.log("umanoide colpito");
-      this.attaccando = false;
-      this.umanoide.destroy();
-      this.attaccoCompletato = true;
-      this.umanoide = null; //Eliminazione 
+      this.vitaumanoide--;
+      this.umanoideinvulnerabile = true;
+      this.time.delayedCall(200, () => {
+          this.umanoideinvulnerabile = false;
+      });
+      if (this.vitaumanoide <= 0) {
+          this.umanoide.destroy();
+          this.umanoide = null;
+      }
   }
-  if (this.attaccando && this.scheletro && Phaser.Geom.Rectangle.Overlaps(this.hitboxspada, this.scheletro.getBounds())) {
+  if (this.attaccando && this.scheletro && Phaser.Geom.Rectangle.Overlaps(this.hitboxspada, this.scheletro.getBounds()) && !this.scheletroinvulnerabile) {
     console.log("scheletro colpito");
-    this.attaccando = false;
-    this.scheletro.destroy();
-    this.attaccoCompletato = true;
-    this.scheletro = null; //Eliminazione 
+    this.vitascheletro--;
+    this.scheletroinvulnerabile = true;
+    this.time.delayedCall(200, () => {
+        this.scheletroinvulnerabile = false;
+    });
+    if (this.vitascheletro <= 0) {
+        this.scheletro.destroy();
+        this.scheletro = null;
+    }
 }
 
     // Completa l'animazione dell'attacco
@@ -593,18 +625,16 @@ export default class GamePlay extends Phaser.Scene {
     // Movimento del personaggio
     if (!this.tastoa.isDown && !this.tastod.isDown && !this.tastok.isDown) {
         if (!this.attaccando) {
-            if (!this.animando) {
-                this._mySprite.anims.play("idle");
-            }
+            this._mySprite.anims.play("idle", true);
+            this.animando = false;
         }
-        this.animando = false;
         if (this.suonocorsaflag) {
             this.sound.stopByKey("corsa");
             this.suonocorsaflag = false;
         }
     }
 
-    if (this.tastoa.isDown) {
+    if (this.tastoa.isDown && !this.attaccando) {
         this._mySprite.x -= 4;
         if (!this.animando && !this.attaccando) {
             this._mySprite.anims.play("player-running");
@@ -619,7 +649,7 @@ export default class GamePlay extends Phaser.Scene {
         }
     }
 
-    if (this.tastod.isDown) {
+    if (this.tastod.isDown && !this.attaccando) {
         this._mySprite.x += 4;
         if (!this.animando && !this.attaccando) {
             this._mySprite.anims.play("player-running");
@@ -667,7 +697,7 @@ export default class GamePlay extends Phaser.Scene {
         }
     }
     if(this._mySprite.x >= Limite-100){
-        this.scene.start("Bossfight"); 
+        this.scene.start("Livello3"); 
     }
   }
 }

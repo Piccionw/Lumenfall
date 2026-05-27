@@ -1,6 +1,6 @@
 import { GameData } from "../GameData";
 
-export default class GamePlay extends Phaser.Scene {
+export default class Miniboss extends Phaser.Scene {
   private musica: Phaser.Sound.BaseSound;
   private skip: Phaser.Input.Keyboard.Key;
   private tastoa: Phaser.Input.Keyboard.Key;
@@ -39,6 +39,7 @@ export default class GamePlay extends Phaser.Scene {
   private ingannoBarraBackground: Phaser.GameObjects.Graphics;
   private barravita: Phaser.GameObjects.Graphics;
   private vitamassima: number=5;
+  private timeoutInvulnerabile: Phaser.Time.TimerEvent;
   
 
   //Funzione visibilità cuori
@@ -80,42 +81,43 @@ export default class GamePlay extends Phaser.Scene {
 
   //Teletrasporto Jevil
   private teletrasportaJevil(): void {
-    if (this.jevilinvulnerabile) return;  
-    this.jevilinvulnerabile = true; 
+    if (this.jevilinvulnerabile) return;
+    this.jevilinvulnerabile = true;
 
-  // Avvia l'animazione "jevilteletrasporto"
-  this.jevil.anims.play("jevilteletrasporto", true);
-
-  // Ascolta il completamento dell'animazione
-  this.jevil.once('animationcomplete', (anim: Phaser.Animations.Animation) => {
-  if (anim.key === "jevilteletrasporto") {
-  // Determina il nuovo lato
-  const latoNuovo = this.jevil.x > this.cameras.main.width / 2 
-  ? 50 
-  : this.cameras.main.width - 50;
-
-  // Riduci la vita di Jevil
-  this.vitajevil--;
-  this.aggiornabarra();
-
-  // Sposta Jevil al nuovo lato
-  this.jevil.setX(latoNuovo);
-  this.sound.play("chaos",{loop:false, volume:0.3});
-
-  // Effetto visivo del danno
-  this.jevil.setTint(0xff0000); // Rosso per il danno
-  this.time.delayedCall(500, () => {
-  this.jevil.clearTint(); // Rimuove rosso
-  this.jevilinvulnerabile = false; // Rende vulnerabile
-  });
-  // Controllo Jevil sconfitto
-  if (this.vitajevil <= 0) {
-    this.jevil.setVisible(false); // Nascondi Jevil
-    this.jevil.disableBody(true, true); // Disattiva fisica
-    this.defeated = 0;
-    console.log("Jevil sconfitto!");
-      }
+    if (this.timeoutInvulnerabile) {
+      this.timeoutInvulnerabile.destroy();
     }
+
+    this.jevil.anims.play("jevilteletrasporto", true);
+
+    this.jevil.once('animationcomplete', (anim: Phaser.Animations.Animation) => {
+      if (anim.key === "jevilteletrasporto") {
+        const latoNuovo = this.jevil.x > this.cameras.main.width / 2
+          ? 50
+          : this.cameras.main.width - 50;
+
+        this.vitajevil--;
+        this.aggiornabarra();
+        this.jevil.setX(latoNuovo);
+        this.sound.play("chaos",{loop:false, volume:0.3});
+        this.jevil.setTint(0xff0000);
+
+        this.time.delayedCall(500, () => {
+          this.jevil.clearTint();
+          this.jevilinvulnerabile = false;
+        });
+
+        if (this.vitajevil <= 0) {
+          this.jevil.setVisible(false);
+          this.jevil.disableBody(true, true);
+          this.defeated = 0;
+          console.log("Jevil sconfitto!");
+        }
+      }
+    });
+
+    this.timeoutInvulnerabile = this.time.delayedCall(1000, () => {
+      this.jevilinvulnerabile = false;
     });
   }
 
@@ -264,7 +266,7 @@ private aggiornabarra(){
         };
         let idle: Phaser.Types.Animations.Animation = {
           key: "idle",
-          frames: this.anims.generateFrameNumbers("idle", { frames: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9] }),
+          frames: this.anims.generateFrameNumbers("player", { frames: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9] }),
           frameRate: 10,
           yoyo: false,
           repeat: -1,
@@ -405,18 +407,16 @@ private aggiornabarra(){
   // Movimento del personaggio
   if (!this.tastoa.isDown && !this.tastod.isDown && !this.tastok.isDown) {
     if (!this.attaccando) {
-        if (!this.animando) {
-            this._mySprite.anims.play("idle");
-        }
+        this._mySprite.anims.play("idle", true);
+        this.animando = false;
     }
-    this.animando = false;
     if (this.suonocorsaflag) {
         this.sound.stopByKey("corsa");
         this.suonocorsaflag = false;
     }
 }
 
-if (this.tastoa.isDown) {
+if (this.tastoa.isDown && !this.attaccando) {
     this._mySprite.x -= 4;
     if (!this.animando && !this.attaccando) {
         this._mySprite.anims.play("player-running");
@@ -431,7 +431,7 @@ if (this.tastoa.isDown) {
     }
 }
 
-if (this.tastod.isDown) {
+if (this.tastod.isDown && !this.attaccando) {
     this._mySprite.x += 4;
     if (!this.animando && !this.attaccando) {
         this._mySprite.anims.play("player-running");
@@ -480,10 +480,10 @@ if (this.tastok.isDown && this.attaccoCompletato) {
   }
   
   if(this._mySprite.x >= Limite-50 && this.defeated==0){
-    this.scene.start("Livello3");  
+    this.scene.start("Livello4");  
   }
   if(this.skip.isDown){
-    this.scene.start("Livello3");
+    this.scene.start("Livello4");
   }
   }
 

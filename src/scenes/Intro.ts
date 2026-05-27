@@ -21,6 +21,10 @@ export default class Intro extends Phaser.Scene {
     this.load.audio("tut", "assets/sounds/tut.ogg");
     this.load.audio("bossfight", "assets/sounds/bossfight.ogg");
     this.load.audio("livello2", "assets/sounds/livello2.ogg");
+    this.load.audio("livello3", "assets/sounds/livello3.ogg");
+    this.load.audio("miniboss", "assets/sounds/miniboss.ogg");
+    this.load.audio("chaos", "assets/sounds/chaos.ogg");
+    this.load.audio("tpjevil", "assets/sounds/tpjevil.ogg");
     this.load.audio("fine", "assets/sounds/fine.ogg");
 
     // Caricamento delle immagini
@@ -102,6 +106,15 @@ export default class Intro extends Phaser.Scene {
     this.load.image("livello2", "assets/map/livello2.jpeg");
     this.load.image("finale", "assets/map/finale.jpeg");
     this.load.image("fine", "assets/images/fine.jpeg");
+    this.load.spritesheet("jevilidle", "assets/images/jevilidle.png", {
+      frameWidth: 48,
+      frameHeight: 50,
+    });
+    this.load.spritesheet("jevilteletrasporto", "assets/images/jevilteletrasporto.png", {
+      frameWidth: 43,
+      frameHeight: 41,
+    });
+    this.load.image("fioriattacco", "assets/images/fioriattacco.png");
             
     //Menù
     this.load.image("background", "assets/images/background.png");

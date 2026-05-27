@@ -91,7 +91,7 @@ export default class Tutorial extends Phaser.Scene {
     };
     let idle: Phaser.Types.Animations.Animation = {
       key: "idle",
-      frames: this.anims.generateFrameNumbers("idle", { frames: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9] }),
+      frames: this.anims.generateFrameNumbers("player", { frames: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9] }),
       frameRate: 10,
       yoyo: false,
       repeat: -1,
@@ -178,14 +178,12 @@ export default class Tutorial extends Phaser.Scene {
     // Movimento del personaggio
     if (!this.tastoa.isDown && !this.tastod.isDown && !this.tastok.isDown) {
       if (!this.attaccando) {
-          if (!this.animando) {
-              this._mySprite.anims.play("idle");
-          }
+          this._mySprite.anims.play("idle", true);
+          this.animando = false;
       }
-      this.animando = false;
     }
 
-  if (this.tastoa.isDown) {
+  if (this.tastoa.isDown && !this.attaccando) {
       this._mySprite.x -= 4;
       if (!this.animando && !this.attaccando) {
           this._mySprite.anims.play("player-running");
@@ -194,7 +192,7 @@ export default class Tutorial extends Phaser.Scene {
       }
   }
 
-  if (this.tastod.isDown) {
+  if (this.tastod.isDown && !this.attaccando) {
       this._mySprite.x += 4;
       if (!this.animando && !this.attaccando) {
           this._mySprite.anims.play("player-running");

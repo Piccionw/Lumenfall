@@ -55,6 +55,7 @@ export let GameData: gameData = {
       path: "assets/map/classical_temple_tiles.png",
       width:232,
       height: 32,
+      frames: 7,
       spacing: 2,
       margin: 1,
     },
